@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Qimpe</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="shortcut icon" href="images\avatar.png" type="image/x-icon">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            'sans': ['Inter', 'sans-serif'],
+                        },
+                        animation: {
+                            'fade-in': 'fade-in 1.2s ease-out',
+                            'slide-up': 'slide-up 0.8s ease-out',
+                            'pulse-soft': 'pulse-soft 4s ease-in-out infinite',
+                            'particle-float': 'particle-float linear infinite',
+                            'liquid-wave': 'liquid-wave 3s ease-in-out infinite',
+                            'ripple': 'ripple 2s linear infinite',
+                            'glare': 'glare 1s ease-in-out',
+                            'cosmic-wave': 'cosmic-wave 20s linear infinite',
+                            'star-pulse': 'star-pulse 2s ease-in-out infinite',
+                        },
+                        keyframes: {
+                            'fade-in': {
+                                '0%': { opacity: '0' },
+                                '100%': { opacity: '1' },
+                            },
+                            'slide-up': {
+                                '0%': { opacity: '0', transform: 'translateY(30px)' },
+                                '100%': { opacity: '1', transform: 'translateY(0)' },
+                            },
+                            'pulse-soft': {
+                                '0%, 100%': { opacity: '0.7' },
+                                '50%': { opacity: '1' },
+                            },
+                            'particle-float': {
+                                '0%': {
+                                    transform: 'translateY(100vh) translateX(0)',
+                                    opacity: '0'
+                                },
+                                '10%': {
+                                    opacity: '1'
+                                },
+                                '90%': {
+                                    opacity: '1'
+                                },
+                                '100%': {
+                                    transform: 'translateY(-100px) translateX(var(--random-x))',
+                                    opacity: '0'
+                                },
+                            },
+                            'liquid-wave': {
+                                '0%': { transform: 'translateX(0%)' },
+                                '50%': { transform: 'translateX(-5%)' },
+                                '100%': { transform: 'translateX(0%)' },
+                            },
+                            'ripple': {
+                                '0%': { transform: 'scale(1)', opacity: 1 },
+                                '100%': { transform: 'scale(1.5)', opacity: 0 },
+                            },
+                            'glare': {
+                                '0%': { left: '-100%' },
+                                '100%': { left: '100%' },
+                            },
+                            'cosmic-wave': {
+                                '0%': { 'background-position': '0% 50%' },
+                                '50%': { 'background-position': '100% 50%' },
+                                '100%': { 'background-position': '0% 50%' },
+                            },
+                            'star-pulse': {
+                                '0%': { transform: 'scale(1)', opacity: '0.8' },
+                                '50%': { transform: 'scale(1.3)', opacity: '1' },
+                                '100%': { transform: 'scale(1)', opacity: '0.8' },
+                            },
+                        },
+                    }
+                }
+            }
+        </script>
+        <style>
+            /* Подключение шрифта Damien из файла */
+            @font-face {
+                font-family: 'DAmiens';
+                src: url('fonts/DAmiens.otf') format('opentype');
+                font-weight: normal;
+                font-style: normal;
+                font-display: swap;
+            }
+
+            body {
+                background: #000000;
+                /* Простой черный фон */
+                position: relative;
+                overflow: hidden;
+            }
+
+            .cosmic-background {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                z-index: -2;
+
+                opacity: 0.6;
+                animation: cosmic-wave 20s linear infinite;
+            }
+
+            .particles {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                z-index: -1;
+                pointer-events: none;
+            }
+
+            .particle {
+                position: absolute;
+                bottom: -10px;
+                width: var(--size, 3px);
+                height: var(--size, 3px);
+                background: rgba(200, 200, 200, 0.85);
+                /* Темнее белый для космоса */
+                border-radius: 50%;
+                box-shadow: 0 0 8px 4px rgba(200, 200, 200, 0.4);
+                /* Меньше блеска для четкости */
+                animation: floatUp 10s linear infinite, star-pulse var(--pulse-duration) ease-in-out infinite;
+                opacity: 0;
+                filter: none;
+                /* Убрано размытие для четкости */
+            }
+
+            @keyframes floatUp {
+                0% {
+                    transform: translateY(0) scale(1);
+                    opacity: 0;
+                }
+
+                10% {
+                    opacity: 0.9;
+                    /* Более четкая видимость */
+                }
+
+                50% {
+                    transform: translateY(-60vh) scale(1.1);
+                    /* Меньше масштаба для космоса */
+                }
+
+                90% {
+                    opacity: 0.9;
+                }
+
+                100% {
+                    transform: translateY(-120vh) scale(1);
+                    opacity: 0;
+                }
+            }
+
+            .particle:nth-child(odd) {
+                animation-duration: calc(8s + (var(--rand) * 4s));
+            }
+
+            .premium-card {
+                background: rgba(200, 200, 200, 0.05);
+                /* Темнее фон */
+                backdrop-filter: blur(20px);
+                border: 1px solid rgba(200, 200, 200, 0.1);
+                /* Темнее граница */
+                border-radius: 24px;
+                transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                position: relative;
+                overflow: hidden;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+                /* Темнее тень */
+            }
+
+            .premium-card::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: radial-gradient(circle, rgba(200, 200, 200, 0.1) 0%, transparent 70%);
+                transform: rotate(45deg);
+                transition: all 0.6s;
+                opacity: 0;
+            }
+
+            .premium-card:hover::before {
+                opacity: 1;
+                top: -100%;
+                left: -100%;
+            }
+
+            .premium-card:hover {
+                border-color: rgba(200, 200, 200, 0.3);
+                transform: translateY(-5px) scale(1.02);
+            }
+
+            .premium-card.glare::after,
+            .social-icon.glare::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(200, 200, 200, 0.2), transparent);
+                animation: glare 1s ease-in-out;
+            }
+
+            .social-icon {
+                transition: all 0.3s ease;
+                border: 1px solid rgba(200, 200, 200, 0.1);
+                background: rgba(200, 200, 200, 0.03);
+                backdrop-filter: blur(10px);
+                position: relative;
+                overflow: hidden;
+                border-radius: 9999px;
+            }
+
+            .social-icon::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                background: rgba(200, 200, 200, 0.1);
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+                transition: width 0.4s, height 0.4s;
+            }
+
+            .social-icon:hover::after {
+                width: 200%;
+                height: 200%;
+            }
+
+            .social-icon:hover {
+                border-color: rgba(200, 200, 200, 0.3);
+                transform: translateY(-3px);
+            }
+
+            .divider {
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(200, 200, 200, 0.3), transparent);
+                position: relative;
+                overflow: hidden;
+            }
+
+            .divider::before {
+                content: '';
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(200, 200, 200, 0.4), transparent);
+                animation: liquid-wave 3s ease-in-out infinite;
+            }
+
+            .brand-text {
+                font-family: 'DAmiens', serif;
+                letter-spacing: 0.1em;
+                text-shadow: 0 0 8px rgba(200, 200, 200, 0.4);
+                /* Темнее блеск */
+            }
+
+            .icon-container {
+                background: linear-gradient(135deg, rgba(200, 200, 200, 0.05) 0%, rgba(200, 200, 200, 0.03) 100%);
+                border: 1px solid rgba(200, 200, 200, 0.1);
+                border-radius: 12px;
+                position: relative;
+            }
+
+            .icon-container::after {
+                content: '';
+                position: absolute;
+                bottom: -4px;
+                left: 0;
+                width: 100%;
+                height: 4px;
+                background: rgba(200, 200, 200, 0.2);
+                filter: blur(4px);
+            }
+
+            .soon-badge {
+                background: rgba(200, 200, 200, 0.1);
+                color: rgba(200, 200, 200, 0.7);
+                font-size: 0.7rem;
+                padding: 2px 8px;
+                border-radius: 12px;
+                margin-left: 8px;
+                backdrop-filter: blur(5px);
+            }
+
+            /* Анимации появления для карточек с задержкой */
+            .animate-card-1 {
+                animation: slide-up 0.8s ease-out 0.1s forwards;
+                opacity: 0;
+            }
+
+            .animate-card-2 {
+                animation: slide-up 0.8s ease-out 0.2s forwards;
+                opacity: 0;
+            }
+
+            .animate-card-3 {
+                animation: slide-up 0.8s ease-out 0.3s forwards;
+                opacity: 0;
+            }
+
+            .animate-card-4 {
+                animation: slide-up 0.8s ease-out 0.4s forwards;
+                opacity: 0;
+            }
+
+            .animate-card-5 {
+                animation: slide-up 0.8s ease-out 0.5s forwards;
+                opacity: 0;
+            }
+
+            .animate-social-1 {
+                animation: fade-in 0.8s ease-out 0.6s forwards;
+                opacity: 0;
+            }
+
+            .animate-social-2 {
+                animation: fade-in 0.8s ease-out 0.7s forwards;
+                opacity: 0;
+            }
+
+            .animate-social-3 {
+                animation: fade-in 0.8s ease-out 0.8s forwards;
+                opacity: 0;
+            }
+
+            .animate-social-4 {
+                animation: fade-in 0.8s ease-out 0.9s forwards;
+                opacity: 0;
+            }
+        </style>
+    </head>
+    <body class="min-h-screen flex items-center justify-center p-4 text-white font-sans">
+        <!-- Космический фон с волновой анимацией -->
+        <div class="cosmic-background"></div>
+
+        <!-- Анимированные светящиеся частицы фона с жидким эффектом -->
+        <div class="particles">
+            <!-- Генерируем 60 частиц для более плотного "жидкого" вида -->
+            <script>
+                const container = document.querySelector(".particles");
+
+                for (let i = 0; i < 60; i++) {
+                    const p = document.createElement("div");
+                    p.classList.add("particle");
+
+                    // Разные размеры частиц
+                    const size = Math.random() * 6 + 1; // 1–7px для разнообразия
+                    p.style.setProperty("--size", `${size}px`);
+
+                    // случайное расположение
+                    p.style.left = `${Math.random() * 100}%`;
+
+                    // случайная длительность анимации
+                    const floatDuration = 6 + Math.random() * 10;
+                    p.style.animationDuration = `${floatDuration}s`; // Быстрее для динамики
+
+                    // случайная задержка
+                    p.style.animationDelay = `${Math.random() * 5}s`;
+
+                    // случайный сдвиг по X для волнообразности
+                    p.style.setProperty("--random-x", `${(Math.random() - 0.5) * 50}px`);
+
+                    // случайная длительность пульсации для разнообразия
+                    const pulseDuration = 1 + Math.random() * 2; // 1-3 секунды
+                    p.style.setProperty("--pulse-duration", `${pulseDuration}s`);
+
+                    container.appendChild(p);
+                }
+            </script>
+        </div>
+
+
+        <div class="max-w-md w-full">
+            <!-- Заголовок с блеском -->
+            <div class="text-center mb-12 animate-slide-up">
+                <h1 class="text-7xl font-light mb-2 brand-text">QIMPE</h1>
+                <!-- Закомментирован раздел с "Художник" -->
+                <!-- <p class="text-lg opacity-80">Художник</p> -->
+            </div>
+
+            <div class="divider my-8 animate-fade-in" style="animation-delay: 0.3s"></div>
+
+            <!-- Ссылки с улучшенным glassmorphism -->
+            <div class="space-y-5 mb-10">
+                <a href="https://t.me/QimpeCreate" target="_blank" class="premium-card block p-5 animate-card-1">
+                    <div class="flex items-center">
+                        <div
+                            class="w-12 h-12 rounded-lg icon-container flex items-center justify-center mr-4 animate-pulse-soft">
+                            <i class="fab fa-telegram text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-lg">Telegram</h3>
+                            <p class="text-xs opacity-70 mt-1">Присоединится к каналу</p>
+                        </div>
+                        <div class="opacity-70">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://www.tiktok.com/@qimpe?_t=ZS-90zkg0U3wee&_r=1" target="_blank"
+                    class="premium-card block p-5 animate-card-2">
+                    <div class="flex items-center">
+                        <div
+                            class="w-12 h-12 rounded-lg icon-container flex items-center justify-center mr-4 animate-pulse-soft">
+                            <i class="fab fa-tiktok text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-lg">TikTok</h3>
+                            <p class="text-xs opacity-70 mt-1">Контент в TikTok</p>
+                        </div>
+                        <div class="opacity-70">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://www.instagram.com/ya_qimpe?igsh=N3AwMW03cHc3bWl6" target="_blank"
+                    class="premium-card block p-5 animate-card-3">
+                    <div class="flex items-center">
+                        <div
+                            class="w-12 h-12 rounded-lg icon-container flex items-center justify-center mr-4 animate-pulse-soft">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-lg">Instagram</h3>
+                            <p class="text-xs opacity-70 mt-1">Следите в Instagram</p>
+                        </div>
+                        <div class="opacity-70">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="https://youtube.com/@qimpe" target="_blank" class="premium-card block p-5 animate-card-4">
+                    <div class="flex items-center">
+                        <div
+                            class="w-12 h-12 rounded-lg icon-container flex items-center justify-center mr-4 animate-pulse-soft">
+                            <i class="fab fa-youtube text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-lg">YouTube</h3>
+                            <p class="text-xs opacity-70 mt-1">Контент в YouTube</p>
+                        </div>
+                        <div class="opacity-70">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Ссылка на сайт с пометкой "скоро" -->
+                <div class="premium-card block p-5 animate-card-5 cursor-default">
+                    <div class="flex items-center">
+                        <div
+                            class="w-12 h-12 rounded-lg icon-container flex items-center justify-center mr-4 animate-pulse-soft">
+                            <i class="fas fa-globe text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center">
+                                <h3 class="font-medium text-lg">Сайт</h3>
+                                <span class="soon-badge">скоро</span>
+                            </div>
+                            <p class="text-xs opacity-70 mt-1">Официальный сайт в разработке</p>
+                        </div>
+                        <div class="opacity-30">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- JavaScript для случайных бликов -->
+            <script>
+                function triggerRandomGlare() {
+                    const elements = document.querySelectorAll('.premium-card, .social-icon');
+                    const randomIndex = Math.floor(Math.random() * elements.length);
+                    const randomElement = elements[randomIndex];
+                    randomElement.classList.add('glare');
+                    setTimeout(() => {
+                        randomElement.classList.remove('glare');
+                    }, 1000); // Длительность анимации блика
+                }
+
+                // Запуск бликов в случайные моменты (каждые 2-5 секунд)
+                setInterval(triggerRandomGlare, 2000 + Math.random() * 3000);
+            </script>
+    </body>
+</html>
